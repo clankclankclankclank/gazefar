@@ -85,6 +85,8 @@ extension App {
     }
     func symbol(_ image:NSImage?,_ text:String,_ action:Selector,_ x:CGFloat,_ y:CGFloat) {
         let b = NSButton(image:image ?? NSImage(),target:self,action:action)
+        b.imageScaling = .scaleNone
+        b.symbolConfiguration = NSImage.SymbolConfiguration(pointSize:13,weight:.regular)
         b.frame = NSMakeRect(x,y,30,30)
         b.isBordered = false
         b.contentTintColor = ink
@@ -278,10 +280,14 @@ extension App {
     // MARK: GitHub (shown once Info.plist has a RepositoryURL)
 
     var repository: URL? {
+        #if HEADLESS
+        return URL(string:"https://github.com/clankclankclankclank/gazefar")
+        #else
         guard let raw = Bundle.main.object(forInfoDictionaryKey:"RepositoryURL") as? String,
               let url = URL(string:raw), url.scheme == "https", url.host == "github.com",
               url.pathComponents.count >= 3 else { return nil }
         return url
+        #endif
     }
     @objc func github() { if let url = repository { NSWorkspace.shared.open(url) } }
 }
