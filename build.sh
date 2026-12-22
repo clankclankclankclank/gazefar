@@ -8,6 +8,7 @@ app="$tmp/GazeFar.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$tmp/AppIcon.iconset"
 swiftc Sources/Mark.swift Artwork/main.swift -o "$tmp/art"
 "$tmp/art" "$tmp/AppIcon.iconset"
+cp "$tmp/AppIcon.iconset/icon_512x512@2x.png" Brand/Icon.png
 python3 Artwork/pack.py "$tmp/AppIcon.iconset" "$app/Contents/Resources/AppIcon.icns"
 python3 Artwork/sounds.py "$app/Contents/Resources"
 cp Info.plist "$app/Contents/"

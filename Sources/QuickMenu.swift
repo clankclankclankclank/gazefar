@@ -67,6 +67,7 @@ extension App {
         choices.addItem(.separator())
         choices.addItem(withTitle:"Custom…", action:#selector(settings), keyEquivalent:"").target = self
         interval.submenu = choices
+        row("Insights & Shortcuts…", "chart.bar", #selector(openInsights))
         row("Settings…", "gearshape", #selector(settings), key:",")
         menu.addItem(.separator())
         row("Quit GazeFar", "power", #selector(quit), key:"q")

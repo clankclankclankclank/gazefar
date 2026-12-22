@@ -1,12 +1,19 @@
 import Cocoa
+import Combine
 
 /// Timer state, sounds and display sleep. Panel.swift and QuickMenu.swift draw it.
 final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    let insights = Insights()
+    var subscriptions = Set<AnyCancellable>()
     enum Phase { case running, paused, due, resting }
     static let rest = 20
     static let limits = 1...180
 
+    #if HEADLESS
+    let item = MockItem()
+    #else
     let item = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
+    #endif
     let panel = Panel(contentRect:NSMakeRect(0,0,256,180), styleMask:[.borderless,.nonactivatingPanel], backing:.buffered, defer:false)
     let view = NSView(frame:NSMakeRect(0,0,256,180))
 
@@ -39,19 +46,22 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     weak var loginDetail: NSTextField?
     weak var activeMenu: NSMenu?
 
-    let sounds = ["remind","start","tick","three","two","one","finish"].reduce(into:[String:NSSound]()) { result,name in
+    let sounds = ["Minimal","Nature","Mechanical"].flatMap { pack in ["remind","start","tick","three","two","one","finish"].map { pack + $0 } }.reduce(into:[String:NSSound]()) { result,name in
         if let url = Bundle.main.url(forResource:name,withExtension:"wav") {
             result[name] = NSSound(contentsOf:url,byReference:false)
         }
     }
     func play(_ name:String) {
-        guard soundOn, let cue = sounds[name] else { return }
+        guard soundOn, sleptAt == nil, let cue = sounds[insights.pack + name] else { return }
         cue.volume = name == "tick" ? 0.22 : 0.52
         cue.play()
     }
 
     func applicationDidFinishLaunching(_ notification:Notification) {
+        #if !HEADLESS
         guard NSRunningApplication.runningApplications(withBundleIdentifier:"local.glintide.timer").count <= 1 else { NSApp.terminate(nil); return }
+        #endif
+        setupInsights()
         setUpPanel()
         item.button?.target = self
         item.button?.action = #selector(statusClick)
@@ -73,15 +83,19 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     /// The alarm stays armed. presentDue() holds a reminder back until the display is on.
     @objc func sleeping() {
+        if let from = insights.awaySince { insights.recordAway(from,Date()); insights.awaySince = nil }
+        insights.timer?.fireDate = .distantFuture
         sleptAt = Date()
         if phase != .resting { close() }
     }
     /// Time away of at least one break already rested the eyes. A shorter blank changes nothing.
     @objc func woke() {
         guard let since = sleptAt else { return }
+        insights.timer?.fireDate = Date(timeIntervalSinceNow:15)
         sleptAt = nil
+        insights.lastCheck = Date()
         guard phase != .paused else { return }
-        if Date().timeIntervalSince(since) >= Double(App.rest) { nextInterval() }
+        if Date().timeIntervalSince(since) >= Double(App.rest) { insights.recordAway(since,Date()); nextInterval() }
         else if phase == .due { presentDue() }
     }
 
@@ -100,6 +114,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func start(_ seconds:TimeInterval, resuming:Bool = false) {
         if !resuming { span = seconds }
         alarm?.invalidate()
+        insights.awaySince = nil
+        insights.lastCheck = Date()
         phase = .running
         deadline = Date().addingTimeInterval(seconds)
         let timer = Timer(fire:deadline,interval:0,repeats:false) { [weak self] _ in self?.due() }
@@ -118,7 +134,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if panel.isVisible { render() }
     }
     @objc func restart() { start(Double(minutes*60)); close() }
-    @objc func snooze() { start(300); close() }
+    @objc func snooze() { insights.log(\.snoozes); start(300); close() }
     func changeInterval(_ value:Int) {
         guard App.limits.contains(value), value != minutes else { return }
         minutes = value
@@ -138,18 +154,26 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: Break
 
     func due() {
+        if checkIdle() {
+            if insights.awaySince != nil {
+                phase = .due
+                icon()
+            }
+            return
+        }
         activeMenu?.cancelTracking()
         phase = .due
         icon()
         presentDue()
     }
     func presentDue() {
-        guard phase == .due, !editing, sleptAt == nil else { return }
+        guard phase == .due, !editing, sleptAt == nil, insights.awaySince == nil else { return }
         if autoBreak { takeBreak() } else { play("remind"); show(false) }
     }
     @objc func takeBreak() {
         alarm?.invalidate()
         editing = false
+        insights.awaySince = nil
         phase = .resting
         icon()
         lastSecond = App.rest
@@ -166,6 +190,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         lastSecond = seconds
         if seconds == 0 {
             activeMenu?.cancelTracking()
+            insights.log(\.breaks)
             play("finish")
             nextInterval()
             return

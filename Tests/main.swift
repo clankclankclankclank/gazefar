@@ -1,9 +1,16 @@
 import Cocoa
+import SwiftUI
 
 // Drives the real app silently with its own preferences. Pass a folder to refresh the previews.
+setbuf(stdout,nil)
 let previews = CommandLine.arguments.dropFirst().first
 let domain = ProcessInfo.processInfo.processName
 UserDefaults.standard.removePersistentDomain(forName:domain)
+#if HEADLESS
+final class MockItem {
+    let button:NSStatusBarButton? = NSStatusBarButton(frame:.zero)
+}
+#endif
 NSApplication.shared.setActivationPolicy(.accessory)
 NSApp.finishLaunching()
 let app = App()
@@ -134,6 +141,43 @@ check(app.phase == .running && near(left,1860) && !app.panel.isVisible,"the brea
 app.flipTimer(); app.takeBreak(); app.endBreak()
 check(app.phase == .paused && near(app.remaining,1860),"with auto-start off the next interval waits")
 
+let today = Calendar.current.startOfDay(for:Date())
+check(app.insights.days[today]?.breaks == 1,"only completed breaks count")
+check((app.insights.days[today]?.snoozes ?? 0) >= 2,"snoozes recorded")
+app.autoTimer = true
+app.insights.idle = true
+app.start(300)
+let now = Date()
+check(!app.checkIdle(119,now:now),"brief inactivity ignored")
+check(app.checkIdle(130,now:now+130),"long idle defers reminder")
+check(app.checkIdle(0,now:now+140) && near(left,1860),"return restarts interval")
+check((app.insights.days[today]?.away ?? 0) >= 140,"time away recorded")
+app.start(300)
+app.insights.lastCheck = now-200
+check(app.checkIdle(135,now:now),"second idle interval detected")
+app.insights.idle = false
+check(app.phase == .running && near(left,1860),"disabling idle detection restores alarm")
+app.insights.keys.action(0)
+check(app.phase == .resting,"start shortcut")
+app.insights.keys.action(1)
+check(app.phase == .running && near(left,300),"snooze shortcut")
+app.insights.keys.action(0)
+app.insights.keys.action(2)
+check(app.phase == .running && near(left,1860),"dismiss shortcut")
+if let previews {
+    MainActor.assumeIsolated {
+        for i in 0..<80 {
+            let date = Calendar.current.date(byAdding:.day,value:-i,to:today)!
+            app.insights.days[date] = DayLog(breaks:(i*13+i/4+3)%8,snoozes:i%3,away:600+i)
+        }
+        let renderer = ImageRenderer(content:InsightView(stats:app.insights).background(Color(nsColor:.windowBackgroundColor)).environment(\.colorScheme,.dark))
+        renderer.scale = 2
+        if let image = renderer.cgImage {
+            let bytes=NSBitmapImageRep(cgImage:image).representation(using:.png,properties:[:])!
+            try! bytes.write(to:URL(fileURLWithPath:previews).appendingPathComponent("Insights.png"))
+        }
+    }
+}
 // The README banner: three real panels on the brand color.
 if let previews {
     let size = NSSize(width:920,height:260)

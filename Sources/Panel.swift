@@ -2,6 +2,11 @@ import Cocoa
 import ServiceManagement
 
 final class Panel: NSPanel {
+    #if HEADLESS
+    var shown = false
+    override var isVisible:Bool {shown}
+    override func orderOut(_ sender:Any?) {shown=false}
+    #endif
     override var canBecomeKey: Bool { true }
     override func cancelOperation(_ sender: Any?) { (delegate as? App)?.dismiss() }
 }
@@ -44,11 +49,15 @@ extension App {
         if panel.isVisible && !onIcon { dismiss() }
     }
     func show(_ interactive:Bool) {
+        #if HEADLESS
+        render(); panel.shown = true
+        #else
         guard let w = item.button?.window, let screen = w.screen ?? NSScreen.main else { return }
         let r = screen.visibleFrame
         panel.setFrameTopLeftPoint(NSPoint(x:max(r.minX+8,min(w.frame.midX-128,r.maxX-264)),y:min(r.maxY,screen.frame.maxY-NSStatusBar.system.thickness)-7))
         render()
         if interactive { panel.makeKeyAndOrderFront(nil) } else { panel.orderFrontRegardless() }
+        #endif
     }
 
     // MARK: Building blocks

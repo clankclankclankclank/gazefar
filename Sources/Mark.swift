@@ -36,15 +36,31 @@ func mark(_ size:CGFloat) -> NSImage {
     return image
 }
 
-func drawIcon(_ c:CGContext,size:CGFloat) {
-    c.saveGState()
-    c.scaleBy(x:size/100,y:size/100)
-    c.addPath(CGPath(roundedRect:CGRect(x:9.8,y:9.8,width:80.4,height:80.4),cornerWidth:18.2,cornerHeight:18.2,transform:nil))
-    c.setFillColor(CGColor(gray:0,alpha:1))
-    c.fillPath()
-    c.translateBy(x:50,y:50)
-    c.scaleBy(x:0.52,y:0.52)
-    c.translateBy(x:-50,y:-52)
-    drawMark(c,line:CGColor(gray:1,alpha:1),iris:rgb(0xA8D8E2))
-    c.restoreGState()
+func drawIcon(_ g:CGContext,size:CGFloat){
+g.scaleBy(x:size/1024,y:size/1024)
+
+let tile = CGPath(roundedRect:CGRect(x:100,y:100,width:824,height:824),cornerWidth:184,cornerHeight:184,transform:nil)
+let space = CGColorSpace(name:CGColorSpace.sRGB)!
+g.addPath(tile);g.clip()
+g.setFillColor(CGColor(gray:0.023,alpha:1));g.fill(CGRect(x:0,y:0,width:1024,height:1024))
+func glow(_ x:CGFloat,_ y:CGFloat,_ w:CGFloat,_ h:CGFloat,_ col:CGColor){
+ g.saveGState();g.translateBy(x:x,y:y);g.scaleBy(x:w,y:h)
+ g.drawRadialGradient(CGGradient(colorsSpace:space,colors:[col,col.copy(alpha:0.48)!,col.copy(alpha:0.1)!,col.copy(alpha:0)!] as CFArray,locations:[0,0.36,0.74,1])!,startCenter:.zero,startRadius:0,endCenter:.zero,endRadius:1,options:[])
+ g.restoreGState()
+}
+
+glow(510,462,610,480,rgb(0x103F57))
+glow(512,410,405,228,rgb(0x17BFB4))
+glow(511,405,324,68,rgb(0xCEFFF2))
+g.setShadow(offset:.zero,blur:28,color:rgb(0x73F8F4))
+g.setLineWidth(36);g.setLineCap(.round);g.setStrokeColor(rgb(0xD6FFFD))
+g.move(to:CGPoint(x:238,y:503));g.addCurve(to:CGPoint(x:786,y:503),control1:CGPoint(x:378,y:762),control2:CGPoint(x:646,y:762));g.strokePath()
+g.saveGState();g.clip(to:CGRect(x:300,y:412,width:420,height:220))
+g.setFillColor(rgb(0xB9FFF1));g.fillEllipse(in:CGRect(x:414,y:374,width:196,height:196));g.restoreGState()
+g.setShadow(offset:.zero,blur:0,color:nil)
+g.setFillColor(CGColor(gray:0.018,alpha:0.84));g.fill(CGRect(x:0,y:0,width:1024,height:398))
+glow(512,400,355,144,rgb(0x158481))
+g.setLineWidth(17);g.move(to:CGPoint(x:239,y:400));g.addLine(to:CGPoint(x:785,y:400));g.strokePath()
+
+g.addPath(tile);g.setLineWidth(5);g.setStrokeColor(CGColor(gray:1,alpha:0.23));g.strokePath()
 }
