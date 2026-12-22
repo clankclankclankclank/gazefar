@@ -31,7 +31,9 @@ main() {
 
   printf '\n%sGazeFar%s %s\n' "$blue" "$off" "$version"
   printf '%sVerified%s   sha256 and signature\n' "$dim" "$off"
-  pkill -x GazeFar 2>/dev/null && sleep 1 || true
+  pkill -x GazeFar 2>/dev/null || true
+  # A second copy quits by itself, so wait for the old one to close.
+  for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x GazeFar >/dev/null || break; sleep 0.5; done
   rm -rf "$dir/GazeFar.app"
   ditto "$tmp/GazeFar.app" "$dir/GazeFar.app"
   printf '%sInstalled%s  %s\n' "$dim" "$off" "$dir/GazeFar.app"
