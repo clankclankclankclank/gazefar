@@ -22,8 +22,8 @@ main() {
 
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  curl -fsSL "$url/GazeFar.zip" -o "$tmp/GazeFar.zip" || fail "The download failed. Check your connection and try again."
-  curl -fsSL "$url/GazeFar.zip.sha256" -o "$tmp/GazeFar.zip.sha256" || fail "The download failed. Check your connection and try again."
+  fetch GazeFar.zip
+  fetch GazeFar.zip.sha256
   (cd "$tmp" && shasum -a 256 -c GazeFar.zip.sha256 >/dev/null 2>&1) || fail "The download is damaged. Nothing was installed."
   ditto -x -k "$tmp/GazeFar.zip" "$tmp"
   codesign --verify --strict "$tmp/GazeFar.app" 2>/dev/null || fail "The app's signature does not match. Nothing was installed."
@@ -37,6 +37,11 @@ main() {
   printf '%sInstalled%s  %s\n' "$dim" "$off" "$dir/GazeFar.app"
   open "$dir/GazeFar.app"
   printf '\n%s✓%s Ready. Click the eye in your menu bar.\n\n' "$blue" "$off"
+}
+fetch() {
+  # Gives up on a stalled connection and tries again instead of hanging.
+  curl -fsSL --connect-timeout 20 --speed-limit 1 --speed-time 15 --retry 3 --retry-all-errors "$url/$1" -o "$tmp/$1" ||
+    fail "The download failed. Check your connection and try again."
 }
 fail() { echo "GazeFar: $1" >&2; exit 1; }
 
