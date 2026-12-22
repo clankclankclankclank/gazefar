@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" width="680" height="290" role="img" aria-label="Terminal: curl -fsSL https://projects.deeronmohapatra.com/gazefar.sh | sh installs GazeFar and opens it">
+<style>
+text{font:14px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;fill:#e6e8ec;white-space:pre}
+.t{font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif;fill:#8b9098}
+.r{opacity:0;animation:s .01s linear forwards}
+.w{animation:w 1.3s steps(63) .3s both}
+@keyframes s{to{opacity:1}}
+@keyframes w{from{transform:translateX(0)}to{transform:translateX(535px)}}
+@media (prefers-reduced-motion:reduce){.r,.w{animation-duration:.01s;animation-delay:0s}}
+</style>
+<rect x=".5" y=".5" width="679" height="289" rx="12" fill="#121316" stroke="#2b2d32"/>
+<path d="M.5 12.500A12 12 0 0 1 12.500 .5H667.500A12 12 0 0 1 679.500 12.500V36H.5Z" fill="#1f2024"/>
+<circle cx="21" cy="18" r="5.500" fill="#4a4d54"/><circle cx="39" cy="18" r="5.500" fill="#4a4d54"/><circle cx="57" cy="18" r="5.500" fill="#4a4d54"/>
+<text class="t" x="340" y="22.500" text-anchor="middle">~ zsh</text>
+<text x="34" y="86"><tspan fill="#b3a4f5">❯</tspan></text>
+<text x="52.9" y="86" textLength="531.1">curl -fsSL https://projects.deeronmohapatra.com/gazefar.sh | sh</text>
+<clipPath id="w"><path d="M1 37H679V280H1Z"/></clipPath><g clip-path="url(#w)"><rect class="w" x="51.9" y="66" width="541" height="30" fill="#121316"/></g>
+<text class="r" style="animation-delay:1.9s" x="34" y="136" xml:space="preserve"><tspan fill="#a8d8e2">GazeFar</tspan> 1.3.0</text>
+<text class="r" style="animation-delay:2.3s" x="34" y="162" xml:space="preserve"><tspan fill="#7d828b">Verified</tspan>   sha256 and signature</text>
+<text class="r" style="animation-delay:2.7s" x="34" y="188" xml:space="preserve"><tspan fill="#7d828b">Installed</tspan>  /Applications/GazeFar.app</text>
+<text class="r" style="animation-delay:3.2s" x="34" y="230" xml:space="preserve"><tspan fill="#a8d8e2">✓</tspan> Ready. Click the eye in your menu bar.</text>
+<g class="r" style="animation-delay:3.300s"><text x="34" y="262"><tspan fill="#b3a4f5">❯</tspan></text><rect x="52.9" y="249" width="8" height="17" fill="#b3a4f5"/></g>
+</svg>
