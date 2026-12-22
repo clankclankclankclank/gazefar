@@ -1,0 +1,7 @@
+GazeFar.app/
+dist/
+.DS_Store
+
+# Local working notes
+HANDOFF.md
+AGENTS.md
